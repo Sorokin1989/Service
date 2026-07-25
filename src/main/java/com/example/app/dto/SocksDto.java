@@ -15,6 +15,8 @@ import lombok.Setter;
 @AllArgsConstructor
 public class SocksDto {
 
+    private Long id;
+
     @NotBlank(message = "Цвет носков отсутствует")
     private String color;
 
@@ -23,4 +25,8 @@ public class SocksDto {
     @Max(value = 100, message = "Доля хлопка не может превышать значение больше чем 100")
     private Integer cottonPart;
 
+    public SocksDto(String color, Integer cottonPart) {
+        this.color = color;
+        this.cottonPart = cottonPart;
+    }
 }

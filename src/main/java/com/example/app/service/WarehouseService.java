@@ -9,11 +9,13 @@ import com.example.app.mapper.SocksMapper;
 import com.example.app.repository.WarehouseRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.util.ArrayList;
 import java.util.List;
 
 @RequiredArgsConstructor
+@Transactional
 @Service
 public class WarehouseService {
 
@@ -47,29 +49,44 @@ public class WarehouseService {
 
         warehouse.setQuantity(warehouse.getQuantity() - quantity);
      return warehouseRepository.save(warehouse);
+    }
 
-
+    public List<Warehouse> getAllSocks() {
+        return  warehouseRepository.findAllWithSocks();
     }
 
 
-    public List<SocksDto> getAllByColorAndCottonPartMoreThan(String color, Integer cottonPart) {
+//    public List<SocksQuantityDto> getAllByColorAndCottonPartMoreThan(String color, Integer cottonPart) {
+//        List<Warehouse> findWarehouse = warehouseRepository.findBySocksColorAndSocksCottonPartGreaterThan(color, cottonPart);
+//        return mapWarehouseToSocksQuantityDto(findWarehouse);
+//    }
+//    public List<SocksQuantityDto> getAllByColorAndCottonPartLessThan(String color, Integer cottonPart) {
+//        List<Warehouse> findWarehouse = warehouseRepository.findBySocksColorAndSocksCottonPartLessThan(color, cottonPart);
+//        return mapWarehouseToSocksQuantityDto(findWarehouse);
+//    }
+//    public List<SocksQuantityDto> getByAllEqualOperation(String color, Integer cottonPart) {
+//        List<Warehouse> findWarehouse = warehouseRepository.findBySocksColorAndSocksCottonPartEquals(color, cottonPart);
+//       return mapWarehouseToSocksQuantityDto(findWarehouse);
+//    }
+//
+//    public List<SocksQuantityDto> getAllByCottonPartMoreThan(Integer cottonPart) {
+//        List<Warehouse> findWarehouse = warehouseRepository.findBySocksCottonPartGreaterThan(cottonPart);
+//        return mapWarehouseToSocksQuantityDto(findWarehouse);
+//    }
+//    public List<SocksQuantityDto> getAllByCottonPartLessThan(Integer cottonPart) {
+//        List<Warehouse> findWarehouse = warehouseRepository.findBySocksCottonPartLessThan(cottonPart);
+//        return mapWarehouseToSocksQuantityDto(findWarehouse);
+//    }
+//    public List<SocksQuantityDto> getByCottonPartEqual(Integer cottonPart) {
+//        List<Warehouse> findWarehouse = warehouseRepository.findBySocksCottonPartEquals(cottonPart);
+//        return mapWarehouseToSocksQuantityDto(findWarehouse);
+//    }
 
-        List<Warehouse> findWarehouse = warehouseRepository.findBySocksColorAndSocksCottonPartGreaterThan(color, cottonPart);
-        return mapWarehouseToSocksDto(findWarehouse);
-    }
 
 
 
-    public List<SocksDto> getAllByColorAndCottonPartLessThan(String color, Integer cottonPart) {
-        List<Warehouse> findWarehouse = warehouseRepository.findBySocksColorAndSocksCottonPartLessThan(color, cottonPart);
-        return mapWarehouseToSocksDto(findWarehouse);
-    }
 
 
-    public List<SocksDto> getByAllEqualOperation(String color, Integer cottonPart) {
-        List<Warehouse> findWarehouse = warehouseRepository.findBySocksColorAndSocksCottonPartEquals(color, cottonPart);
-       return mapWarehouseToSocksDto(findWarehouse);
-    }
 
     private List<SocksDto> mapWarehouseToSocksDto(List<Warehouse> findWarehouse){
         List<SocksDto> findSocksDtos = new ArrayList<>();
@@ -81,6 +98,22 @@ public class WarehouseService {
         for (Warehouse warehouse : findWarehouse) {
             Socks socks = warehouse.getSocks();
             SocksDto findSocksDto = socksMapper.socksToSocksDto(socks);
+            findSocksDtos.add(findSocksDto);
+        }
+
+        return findSocksDtos;
+    }
+
+    private List<SocksQuantityDto> mapWarehouseToSocksQuantityDto(List<Warehouse> findWarehouse){
+        List<SocksQuantityDto> findSocksDtos = new ArrayList<>();
+
+        if (findWarehouse.isEmpty()) {
+            return findSocksDtos;
+        }
+
+        for (Warehouse warehouse : findWarehouse) {
+            Socks socks = warehouse.getSocks();
+            SocksQuantityDto findSocksDto = socksMapper.warehouseToSocksQuantityDto(warehouse);
             findSocksDtos.add(findSocksDto);
         }
 

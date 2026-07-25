@@ -14,12 +14,15 @@ import org.springframework.web.bind.annotation.RequestBody;
 
 import java.util.List;
 
+import static com.example.app.utils.Constant.*;
+
 @RequiredArgsConstructor
 @Service
 public class SocksFacade {
 
     private final SocksService socksService;
     private final WarehouseService warehouseService;
+
 
     public SocksQuantityDto registerIncome(@Valid @RequestBody SocksQuantityDto socksQuantityDto) {
 
@@ -40,24 +43,30 @@ public class SocksFacade {
         return new SocksQuantityDto(socks.getColor(), socks.getCottonPart(), warehouse.getQuantity());
     }
 
-    public List<SocksDto> getAllFiltered(String operation, String color,
-                                         Integer cottonPart) {
-
-        if (color == null || cottonPart == null) {
-            return socksService.getAll();
+    public List<SocksQuantityDto> getAllFiltered(CompareOperation operation, String color,
+                                                 Integer cottonPart) {
+        if (color == null && cottonPart == null) {
+            return socksService.getAllSocks();
         }
 
-        if (operation.equals(CompareOperation.moreThan.name())) {
-            return warehouseService.getAllByColorAndCottonPartMoreThan(color, cottonPart);
-        }
-        if (operation.equals(CompareOperation.lessThan.name())) {
-            return warehouseService.getAllByColorAndCottonPartLessThan(color, cottonPart);
-        }
-        if (operation.equals(CompareOperation.equal.name())) {
-            return warehouseService.getByAllEqualOperation(color, cottonPart);
+        if (color == null && operation != null) {
+            return switch (operation.toString()) {
+                case MORE_THAN_OPERATION, LESS_THAN_OPERATION, EQUAL_OPERATION ->
+                        socksService.findSocksByFilters(null, operation.toString(), cottonPart);
+                default -> throw new IllegalArgumentException("Unexpected value: " + operation);
+            };
         }
 
-        return socksService.getAll();
+        if (color != null && operation == null && cottonPart == null) {
+            return socksService.findSocksByFilters(color, null, null);
+        }
+
+        return switch (operation.toString()) {
+            case MORE_THAN_OPERATION, LESS_THAN_OPERATION, EQUAL_OPERATION ->
+                    socksService.findSocksByFilters(color, operation.toString(), cottonPart);
+            default -> throw new IllegalArgumentException("Unexpected value: " + operation);
+        };
+
     }
 
     public void deleteAll() {
@@ -70,15 +79,15 @@ public class SocksFacade {
     }
 
 
-    public List<SocksDto> getAll() {
-        return socksService.getAll();
+    public List<SocksQuantityDto> getAll() {
+        return socksService.getAllSocks();
     }
 
-    public SocksDto addSock(SocksDto socksDto){
+    public SocksDto addSock(SocksDto socksDto) {
         return socksService.addSock(socksDto);
     }
 
-    public SocksDto getSocksById(Long id){
+    public SocksDto getSocksById(Long id) {
         return socksService.getSocksById(id);
     }
 }
