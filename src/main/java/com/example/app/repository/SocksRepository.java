@@ -43,4 +43,5 @@ public interface SocksRepository extends JpaRepository<Socks, Long> {
                                         @Param("operation") String operation,
                                         @Param("cottonPart") Integer cottonPart);
 
+    boolean existsByColorAndCottonPart(String color, Integer cottonPart);
 }

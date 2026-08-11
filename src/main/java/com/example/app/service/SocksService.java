@@ -1,10 +1,13 @@
 package com.example.app.service;
 
+import com.example.app.dto.SocksCreateDto;
 import com.example.app.dto.SocksDto;
+import com.example.app.dto.SocksPatchDto;
 import com.example.app.dto.SocksQuantityDto;
 import com.example.app.entity.Socks;
 import com.example.app.entity.Warehouse;
 import com.example.app.exception.EntityNotFoundException;
+import com.example.app.exception.SocksExistsException;
 import com.example.app.mapper.SocksMapper;
 import com.example.app.repository.SocksRepository;
 import com.example.app.repository.WarehouseRepository;
@@ -23,12 +26,13 @@ public class SocksService {
     private final WarehouseRepository warehouseRepository;
 
 
-    public SocksDto addSock(SocksDto socksDto) {
-
+    public SocksCreateDto addSock(SocksDto socksDto) {
+        if (socksRepository.existsByColorAndCottonPart(socksDto.getColor(), socksDto.getCottonPart())) {
+            throw new SocksExistsException("Такие носки уже существуют!");
+        }
         Socks createSocks = socksMapper.socksDtoToSocks(socksDto);
-       Socks saved= socksRepository.save(createSocks);
-        return socksMapper.socksToSocksDto(saved);
-
+        Socks saved = socksRepository.save(createSocks);
+        return socksMapper.socksToSocksCreateDto(saved);
     }
 
     public SocksDto getSocksById(Long id) {
@@ -72,20 +76,20 @@ public class SocksService {
     }
 
 
-    public SocksDto updateSocks(Long id, SocksDto socksDto) {
+    public SocksPatchDto partialUpdateSocks(Long id, SocksPatchDto socksPatchDto) {
 
         Socks findSocks = socksRepository.findById(id).orElseThrow(() ->
                 new EntityNotFoundException("Нет такого элемента"));
 
         boolean hasUpdates = false;
 
-        if (socksDto.getColor() != null && !socksDto.getColor().isBlank() &&
-                !socksDto.getColor().equals(findSocks.getColor())) {
-            findSocks.setColor(socksDto.getColor());
+        if (socksPatchDto.getColor() != null && !socksPatchDto.getColor().isBlank() &&
+                !socksPatchDto.getColor().equals(findSocks.getColor())) {
+            findSocks.setColor(socksPatchDto.getColor());
             hasUpdates = true;
         }
-        if (socksDto.getCottonPart() != null && !socksDto.getCottonPart().equals(findSocks.getCottonPart())) {
-            findSocks.setCottonPart(socksDto.getCottonPart());
+        if (socksPatchDto.getCottonPart() != null && !socksPatchDto.getCottonPart().equals(findSocks.getCottonPart())) {
+            findSocks.setCottonPart(socksPatchDto.getCottonPart());
             hasUpdates = true;
         }
 
@@ -94,8 +98,23 @@ public class SocksService {
         }
         socksRepository.save(findSocks);
 
-        SocksDto updateSocks = socksMapper.socksToSocksDto(findSocks);
+        SocksPatchDto updateSocks = socksMapper.socksToPatchDto(findSocks);
         return updateSocks;
+    }
+
+    public SocksDto putSocks(Long id, SocksDto socksDto) {
+
+        Socks findSocks = socksRepository.findById(id).orElseThrow(() ->
+                new EntityNotFoundException("Нет такого элемента"));
+
+        findSocks.setColor(socksDto.getColor());
+        findSocks.setCottonPart(socksDto.getCottonPart());
+
+        socksRepository.save(findSocks);
+
+        return socksMapper.socksToSocksDto(findSocks);
+
+
     }
 
     public SocksDto deleteById(Long id) {

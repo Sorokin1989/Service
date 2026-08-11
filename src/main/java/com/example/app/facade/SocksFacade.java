@@ -1,6 +1,8 @@
 package com.example.app.facade;
 
+import com.example.app.dto.SocksCreateDto;
 import com.example.app.dto.SocksDto;
+import com.example.app.dto.SocksPatchDto;
 import com.example.app.dto.SocksQuantityDto;
 import com.example.app.entity.Socks;
 import com.example.app.entity.Warehouse;
@@ -83,11 +85,19 @@ public class SocksFacade {
         return socksService.getAllSocks();
     }
 
-    public SocksDto addSock(SocksDto socksDto) {
+    public SocksCreateDto addSock(SocksDto socksDto) {
         return socksService.addSock(socksDto);
     }
 
     public SocksDto getSocksById(Long id) {
         return socksService.getSocksById(id);
+    }
+
+    public SocksPatchDto patchSocks(Long id, SocksPatchDto socksPatchDto) {
+        return socksService.partialUpdateSocks(id, socksPatchDto);
+    }
+
+    public SocksDto updateSocksFull(Long id, SocksDto socksDto) {
+        return socksService.putSocks(id, socksDto);
     }
 }

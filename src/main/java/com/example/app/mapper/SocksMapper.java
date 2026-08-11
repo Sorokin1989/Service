@@ -1,6 +1,8 @@
 package com.example.app.mapper;
 
+import com.example.app.dto.SocksCreateDto;
 import com.example.app.dto.SocksDto;
+import com.example.app.dto.SocksPatchDto;
 import com.example.app.dto.SocksQuantityDto;
 import com.example.app.entity.Socks;
 import com.example.app.entity.Warehouse;
@@ -21,6 +23,11 @@ public interface SocksMapper {
 
     @Mapping(source = "id", target = "id")
     SocksDto socksToSocksDto(Socks socks);
+
+
+    SocksPatchDto socksToPatchDto(Socks socks);
+
+    SocksCreateDto socksToSocksCreateDto(Socks socks);
 
 
     @Mapping(source = "color", target = "color")

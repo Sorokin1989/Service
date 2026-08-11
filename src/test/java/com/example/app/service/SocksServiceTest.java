@@ -1,12 +1,11 @@
 package com.example.app.service;
 
 import com.example.app.dto.SocksDto;
+import com.example.app.dto.SocksPatchDto;
 import com.example.app.dto.SocksQuantityDto;
 import com.example.app.entity.Socks;
 import com.example.app.entity.Warehouse;
 import com.example.app.exception.EntityNotFoundException;
-import com.example.app.facade.SocksFacade;
-import com.example.app.mapper.SocksMapper;
 import com.example.app.repository.SocksRepository;
 import com.example.app.repository.WarehouseRepository;
 import org.junit.jupiter.api.BeforeEach;
@@ -14,7 +13,6 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.test.context.ActiveProfiles;
-import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
 
@@ -23,12 +21,8 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 @SpringBootTest
 @ActiveProfiles("test")
-@Transactional
 public class SocksServiceTest {
 
-
-    @Autowired
-    SocksFacade socksFacade;
 
     @Autowired
     private SocksService socksService;
@@ -39,9 +33,6 @@ public class SocksServiceTest {
 
     @Autowired
     private WarehouseRepository warehouseRepository;
-
-    @Autowired
-    private SocksMapper socksMapper;
 
     @BeforeEach
     void setUp() {
@@ -110,16 +101,16 @@ public class SocksServiceTest {
     @Test
     void shouldThrowExceptionWhenIdIsNull() {
 
-        assertThatThrownBy(()->socksService.getSocksById(null)).
+        assertThatThrownBy(() -> socksService.getSocksById(null)).
 
                 isInstanceOf(IllegalArgumentException.class).
                 hasMessageContaining("Такой ID некорректный");
     }
 
     @Test
-    void shouldThrowExceptionWhenIdIsNegative(){
+    void shouldThrowExceptionWhenIdIsNegative() {
 
-        assertThatThrownBy(()->socksService.getSocksById(-1L)).
+        assertThatThrownBy(() -> socksService.getSocksById(-1L)).
                 isInstanceOf(IllegalArgumentException.class).
                 hasMessageContaining("Такой ID некорректный");
     }
@@ -165,11 +156,11 @@ public class SocksServiceTest {
 //    }
 
     @Test
-    void shouldDeleteAllSocks(){
+    void shouldDeleteAllSocks() {
 
-        Socks socks=Socks.builder().color("green").cottonPart(50).build();
-        Socks socks1=Socks.builder().color("red").cottonPart(70).build();
-        Socks socks2=Socks.builder().color("blue").cottonPart(70).build();
+        Socks socks = Socks.builder().color("green").cottonPart(50).build();
+        Socks socks1 = Socks.builder().color("red").cottonPart(70).build();
+        Socks socks2 = Socks.builder().color("blue").cottonPart(70).build();
 
         socksRepository.save(socks);
         socksRepository.save(socks1);
@@ -209,9 +200,9 @@ public class SocksServiceTest {
     @Test
     void shouldThrowExceptionWhenSocksNotFoundForUpdate() {
 
-        SocksDto socksDto=new SocksDto("red",30);
+        SocksPatchDto socksPatchDto = new SocksPatchDto("red", 30);
 
-        assertThatThrownBy(()-> socksService.updateSocks(999L,socksDto)).
+        assertThatThrownBy(() -> socksService.partialUpdateSocks(999L, socksPatchDto)).
                 isInstanceOf(EntityNotFoundException.class).
                 hasMessageContaining("Нет такого элемента");
     }
@@ -223,14 +214,14 @@ public class SocksServiceTest {
         Socks savedSocks = socksRepository.save(socks);
         SocksDto updateDto = new SocksDto("red", 90);
 
-        SocksDto result = socksService.updateSocks(savedSocks.getId(), updateDto);
+        SocksDto result = socksService.putSocks(savedSocks.getId(), updateDto);
 
         assertThat(result).isNotNull();
         assertThat(result.getId()).isEqualTo(savedSocks.getId());
         assertThat(result.getColor()).isEqualTo(updateDto.getColor());
         assertThat(result.getCottonPart()).isEqualTo(updateDto.getCottonPart());
 
-        Socks updateSocks=socksRepository.findById(savedSocks.getId()).orElseThrow();
+        Socks updateSocks = socksRepository.findById(savedSocks.getId()).orElseThrow();
 
         assertThat(updateSocks).isNotNull();
         assertThat(updateSocks.getColor()).isEqualTo(updateDto.getColor());
@@ -242,20 +233,19 @@ public class SocksServiceTest {
         Socks socks = Socks.builder().color("green").cottonPart(50).build();
         Socks savedSocks = socksRepository.save(socks);
 
-        SocksDto updateDto=new SocksDto("red",50);
+        SocksPatchDto updatePatchDto = new SocksPatchDto("red", 50);
 
-        SocksDto result=socksService.updateSocks(savedSocks.getId(),updateDto);
+        SocksPatchDto result = socksService.partialUpdateSocks(savedSocks.getId(), updatePatchDto);
 
         assertThat(result).isNotNull();
-        assertThat(result.getId()).isEqualTo(savedSocks.getId());
-        assertThat(result.getColor()).isEqualTo(updateDto.getColor());
-        assertThat(result.getCottonPart()).isEqualTo(updateDto.getCottonPart());
+        assertThat(result.getColor()).isEqualTo(updatePatchDto.getColor());
+        assertThat(result.getCottonPart()).isEqualTo(updatePatchDto.getCottonPart());
 
-        Socks updateSocks=socksRepository.findById(savedSocks.getId()).orElseThrow();
+        Socks updateSocks = socksRepository.findById(savedSocks.getId()).orElseThrow();
 
         assertThat(updateSocks).isNotNull();
-        assertThat(updateSocks.getColor()).isEqualTo(updateDto.getColor());
-        assertThat(updateSocks.getCottonPart()).isEqualTo(updateDto.getCottonPart());
+        assertThat(updateSocks.getColor()).isEqualTo(updatePatchDto.getColor());
+        assertThat(updateSocks.getCottonPart()).isEqualTo(updatePatchDto.getCottonPart());
 
     }
 
@@ -265,32 +255,31 @@ public class SocksServiceTest {
         Socks socks = Socks.builder().color("green").cottonPart(50).build();
         Socks savedSocks = socksRepository.save(socks);
 
-        SocksDto updateDto=new SocksDto("green",100);
+        SocksPatchDto updatePatchDto = new SocksPatchDto("green", 100);
 
-        SocksDto result=socksService.updateSocks(savedSocks.getId(),updateDto);
+        SocksPatchDto result = socksService.partialUpdateSocks(savedSocks.getId(), updatePatchDto);
 
         assertThat(result).isNotNull();
-        assertThat(result.getId()).isEqualTo(savedSocks.getId());
-        assertThat(result.getCottonPart()).isEqualTo(updateDto.getCottonPart());
-        assertThat(result.getColor()).isEqualTo(updateDto.getColor());
+        assertThat(result.getCottonPart()).isEqualTo(updatePatchDto.getCottonPart());
+        assertThat(result.getColor()).isEqualTo(updatePatchDto.getColor());
 
-        Socks updateSocks=socksRepository.findById(savedSocks.getId()).orElseThrow();
+        Socks updateSocks = socksRepository.findById(savedSocks.getId()).orElseThrow();
 
         assertThat(updateSocks).isNotNull();
-        assertThat(updateSocks.getCottonPart()).isEqualTo(updateDto.getCottonPart());
-        assertThat(updateSocks.getCottonPart()).isEqualTo(updateDto.getCottonPart());
+        assertThat(updateSocks.getCottonPart()).isEqualTo(updatePatchDto.getCottonPart());
+        assertThat(updateSocks.getCottonPart()).isEqualTo(updatePatchDto.getCottonPart());
 
     }
 
     @Test
-    void shouldThrowExceptionWhenNoChangesDetected()  {
+    void shouldThrowExceptionWhenNoChangesDetected() {
         Socks socks = Socks.builder().color("green").cottonPart(50).build();
         Socks savedSocks = socksRepository.save(socks);
 
-        SocksDto updateDto = new SocksDto("green", 50);
+        SocksPatchDto updatePatchDto = new SocksPatchDto("green", 50);
 
         assertThatThrownBy(() ->
-                socksService.updateSocks(savedSocks.getId(), updateDto)).
+                socksService.partialUpdateSocks(savedSocks.getId(), updatePatchDto)).
                 isInstanceOf(IllegalArgumentException.class).
                 hasMessageContaining("Не было изменений для обновления.");
     }
@@ -306,24 +295,24 @@ public class SocksServiceTest {
 
     @Test
     void shouldThrowExceptionWhenSocksNotFoundForDelete() {
-       Long id= 999L;
+        Long id = 999L;
 
-       assertThatThrownBy(()->
-               socksService.getSocksById(id)).
-               isInstanceOf(EntityNotFoundException.class).
-               hasMessageContaining("Носки с ID " + id + " не найдены");
+        assertThatThrownBy(() ->
+                socksService.getSocksById(id)).
+                isInstanceOf(EntityNotFoundException.class).
+                hasMessageContaining("Носки с ID " + id + " не найдены");
     }
 
     @Test
     void shouldSocksDeleteById() {
 
-        Socks socks=Socks.builder().color("green").cottonPart(50).build();
-        Socks savedSocks=socksRepository.save(socks);
+        Socks socks = Socks.builder().color("green").cottonPart(50).build();
+        Socks savedSocks = socksRepository.save(socks);
 
-       Socks findSocks= socksRepository.findById(savedSocks.getId()).orElseThrow();
+        Socks findSocks = socksRepository.findById(savedSocks.getId()).orElseThrow();
 
 
-        SocksDto deleteSocks=socksService.deleteById(findSocks.getId());
+        SocksDto deleteSocks = socksService.deleteById(findSocks.getId());
 
         assertThat(findSocks).isNotNull();
         assertThat(deleteSocks.getId()).isEqualTo(findSocks.getId());
@@ -331,8 +320,7 @@ public class SocksServiceTest {
         assertThat(deleteSocks.getCottonPart()).isEqualTo(findSocks.getCottonPart());
 
 
-
-       assertThat(socksRepository.findById(savedSocks.getId()).isEmpty());
+        assertThat(socksRepository.findById(savedSocks.getId()).isEmpty());
     }
 
 // public Socks findOrCreate(String color, Integer cottonPart) {
@@ -349,11 +337,11 @@ public class SocksServiceTest {
 //    }
 
     @Test
-    void shouldFindExistingSocks(){
-        Socks socks=Socks.builder().color("green").cottonPart(50).build();
-        Socks savedSocks=socksRepository.save(socks);
+    void shouldFindExistingSocks() {
+        Socks socks = Socks.builder().color("green").cottonPart(50).build();
+        Socks savedSocks = socksRepository.save(socks);
 
-        Socks findSocks=socksService.findOrCreate(savedSocks.getColor(),savedSocks.getCottonPart());
+        Socks findSocks = socksService.findOrCreate(savedSocks.getColor(), savedSocks.getCottonPart());
 
 
         assertThat(findSocks).isNotNull();
@@ -366,29 +354,51 @@ public class SocksServiceTest {
     @Test
     void shouldCreateNewSocksWhenNotFound() {
 
-        String color="red";
-        int cottonPart=50;
+        String color = "red";
+        int cottonPart = 50;
 
-        Socks createSocks=socksService.findOrCreate(color,cottonPart);
+        Socks createSocks = socksService.findOrCreate(color, cottonPart);
 
         assertThat(createSocks).isNotNull();
         assertThat(createSocks.getColor()).isEqualTo(color);
         assertThat(createSocks.getCottonPart()).isEqualTo(cottonPart);
 
-        Socks findSocks=socksRepository.findById(createSocks.getId()).orElseThrow();
+        Socks findSocks = socksRepository.findById(createSocks.getId()).orElseThrow();
 
         assertThat(findSocks).isNotNull();
         assertThat(findSocks.getId()).isEqualTo(createSocks.getId());
         assertThat(findSocks.getColor()).isEqualTo(color);
         assertThat(findSocks.getCottonPart()).isEqualTo(cottonPart);
+    }
+
+//       public Socks findSocks(String color, Integer cottonPart) {
+//        return socksRepository.findByColorAndCottonPart(color, cottonPart).
+//                orElseThrow(() -> new EntityNotFoundException("Такие носки не найдены!"));
+//    }
+
+    @Test
+    void shouldFindSocksByColorAndCottonPart() {
+        Socks socks = Socks.builder().color("green").cottonPart(50).build();
+        Socks savedSocks = socksRepository.save(socks);
 
 
+        Socks findSocks = socksService.findSocks(savedSocks.getColor(), savedSocks.getCottonPart());
 
+        assertThat(findSocks).isNotNull();
+        assertThat(findSocks.getId()).isEqualTo(savedSocks.getId());
+        assertThat(findSocks.getColor()).isEqualTo(savedSocks.getColor());
+        assertThat(findSocks.getCottonPart()).isEqualTo(savedSocks.getCottonPart());
+    }
 
+    @Test
+    void shouldThrowExceptionWhenSocksNotFound() {
+        String color = "red";
+        int cottonPart = 50;
 
-
-
-
+        assertThatThrownBy(() ->
+                socksService.findSocks(color, cottonPart)).
+                isInstanceOf(EntityNotFoundException.class).
+                hasMessageContaining("Такие носки не найдены!");
 
     }
 

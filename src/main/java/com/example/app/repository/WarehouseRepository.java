@@ -15,21 +15,8 @@ public interface WarehouseRepository extends JpaRepository<Warehouse, Long> {
 
     Optional<Warehouse> findBySocks(Socks socks);
 
-    List<Warehouse> findBySocksColorAndSocksCottonPartGreaterThan(String color, Integer cottonPart);
-
-    List<Warehouse> findBySocksColorAndSocksCottonPartLessThan(String color, Integer cottonPart);
-
-    List<Warehouse> findBySocksColorAndSocksCottonPartEquals(String color, Integer cottonPart);
-
-    List<Warehouse> findBySocksCottonPartGreaterThan(Integer cottonPart);
-
-    List<Warehouse> findBySocksCottonPartLessThan(Integer cottonPart);
-
-    List<Warehouse> findBySocksCottonPartEquals(Integer cottonPart);
-
-
     @Query("SELECT w FROM Warehouse w JOIN FETCH w.socks WHERE w.socks.color = :color")
-    List<Warehouse> findBySocksColor(@Param("color")String color);
+    List<Warehouse> findBySocksColor(@Param("color") String color);
 
 
     @Query("SELECT w from Warehouse  w join fetch w.socks")

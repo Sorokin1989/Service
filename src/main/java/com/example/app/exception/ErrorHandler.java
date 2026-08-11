@@ -53,6 +53,12 @@ public class ErrorHandler {
         return new ErrorResponse(e.getMessage());
     }
 
+    @ExceptionHandler(SocksExistsException.class)
+    @ResponseStatus(HttpStatus.CONFLICT)
+    public ErrorResponse handleSocksExistsException(SocksExistsException e) {
+        return new ErrorResponse(e.getMessage());
+    }
+
 
     @ExceptionHandler(Exception.class)
     @ResponseStatus(HttpStatus.INTERNAL_SERVER_ERROR)
@@ -61,6 +67,8 @@ public class ErrorHandler {
         log.error("Server error ", e);
         return new ErrorResponse("Ошибка сервера. Попробуйте позже!");
     }
+
+
 
 
 }
